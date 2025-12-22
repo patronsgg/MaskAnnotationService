@@ -7,7 +7,7 @@ from sqlalchemy.exc import IntegrityError
 
 from app.db.base import connection
 from app.db.models import User, Project
-from app.schemas.project import ProjectInsertSchema
+from app.schemas.project import ProjectInsertSchema, ProjectOutSchema
 from app.schemas.user import UserSchema, UserAuthSchema, UserSetSchema
 from config import config
 
@@ -32,4 +32,19 @@ async def insert_project(session, user: UserSchema, project_in: ProjectInsertSch
     except IntegrityError:
         await session.rollback()
         raise
+
+
+@connection
+async def get_projects(session, user: UserSchema) -> list[ProjectOutSchema]:
+    project_check = (await session.execute(select(Project).filter(Project.user_id == user.id))).scalars().all()
+    out = []
+    for x in project_check:
+        out.append(ProjectOutSchema(
+            id=x.id,
+            name=x.name,
+            description=x.description,
+            local_path=x.local_path,
+            created_at=x.created_at
+        ))
+    return out
 
