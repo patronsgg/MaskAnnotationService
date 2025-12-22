@@ -1,7 +1,7 @@
 import asyncio
 
-from database import async_session, engine, Base
-from models import User, Project, Task, Image, Annotation, TypeAnnotation, Class, projects_classes_table
+from app.db.database import async_session, engine, Base
+from app.db.models import User, Project, Task, Image, Annotation, TypeAnnotation, Class, projects_classes_table
 import logging
 
 logger = logging.getLogger(__name__)
