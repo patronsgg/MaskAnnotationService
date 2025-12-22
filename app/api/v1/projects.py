@@ -1,8 +1,13 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException
+from sqlalchemy.exc import IntegrityError
+from starlette import status
 
+from app.api.auth import get_current_auth_user
+from app.dao.projects import insert_project
 from app.schemas.project import ProjectInsertSchema
+from app.schemas.user import UserSchema
 
-router = APIRouter(prefix="/projects")
+router = APIRouter(prefix="/projects", tags=["Projects"])
 
 
 @router.post("/",
@@ -11,8 +16,20 @@ router = APIRouter(prefix="/projects")
              )
 async def add_project(
     project_in: ProjectInsertSchema,
+    user: UserSchema = Depends(get_current_auth_user)
 ):
-    new_id = await insert_exercise(user.id, exercise_in.name)
-    if new_id:
-        return {"success": True, "exercise_id": new_id}
-    return {"success": False}
+    try:
+        project_id = await insert_project(user, project_in)
+        if project_id:
+            return {"project_id": project_id}
+    except ValueError as e:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail=str(e)
+        )
+    except IntegrityError:
+        raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                            detail="Project already exists")
+    except Exception:
+        raise HTTPException(status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+                            detail="Internal error")
