@@ -19,6 +19,7 @@ class Settings(BaseSettings):
     database_host: str
     database_port: int
     database_name: str
+    local_path: Path = BASE_DIR
 
     auth_jwt: JWT = JWT()
 
