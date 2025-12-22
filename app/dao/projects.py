@@ -1,8 +1,7 @@
 import asyncio
 from datetime import datetime, timezone
 
-from sqlalchemy import select
-from sqlalchemy.dialects.mysql import insert
+from sqlalchemy import select, delete
 from sqlalchemy.exc import IntegrityError
 
 from app.db.base import connection
@@ -35,7 +34,7 @@ async def insert_project(session, user: UserSchema, project_in: ProjectInsertSch
 
 
 @connection
-async def get_projects(session, user: UserSchema) -> list[ProjectOutSchema]:
+async def get_projects_db(session, user: UserSchema) -> list[ProjectOutSchema]:
     project_check = (await session.execute(select(Project).filter(Project.user_id == user.id))).scalars().all()
     out = []
     for x in project_check:
@@ -48,3 +47,30 @@ async def get_projects(session, user: UserSchema) -> list[ProjectOutSchema]:
         ))
     return out
 
+
+@connection
+async def get_project_db(session, user: UserSchema, project_id: int) -> ProjectOutSchema | None:
+    res = await session.execute(select(Project).
+                                          filter(Project.user_id == user.id, Project.id == project_id))
+    project = res.scalar_one_or_none()
+    if not project:
+        return None
+    return ProjectOutSchema(
+            id=project.id,
+            name=project.name,
+            description=project.description,
+            local_path=project.local_path,
+            created_at=project.created_at
+        )
+
+
+@connection
+async def del_project_db(session, user: UserSchema, project_id: int) -> bool:
+    res = await session.execute(select(Project).
+                                          filter(Project.user_id == user.id, Project.id == project_id))
+    project = res.scalar_one_or_none()
+    if not project:
+        return False
+    await session.delete(project)
+    await session.commit()
+    return True
