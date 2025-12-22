@@ -7,6 +7,7 @@ __pycache__/
 *.so
 
 .idea/
+certs/
 
 # Distribution / packaging
 .Python
