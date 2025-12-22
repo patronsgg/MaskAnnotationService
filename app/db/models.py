@@ -53,7 +53,7 @@ class Task(Base):
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     project_id: Mapped[int] = mapped_column(ForeignKey(Project.id))
     status: Mapped[str]
-    created_at = mapped_column(TIMESTAMP)
+    created_at = mapped_column(DateTime(timezone=True))
 
 
     project_owner: Mapped[Project] = relationship(
@@ -65,9 +65,10 @@ class Image(Base):
     __tablename__ = 'images'
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    local_path: Mapped[str]
+    image_path: Mapped[str]
+    mask_path: Mapped[str]
     project_id: Mapped[int] = mapped_column(ForeignKey(Project.id))
-    created_at = mapped_column(TIMESTAMP)
+    created_at = mapped_column(DateTime(timezone=True))
 
 
     project_owner: Mapped[Project] = relationship(
@@ -86,7 +87,7 @@ class Annotation(Base):
     data = mapped_column(JSON)
     type_id: Mapped[int] = mapped_column(ForeignKey("Types_annotation.id"))
     class_id: Mapped[int] = mapped_column(ForeignKey("classes.id"))
-    created_at = mapped_column(TIMESTAMP)
+    created_at = mapped_column(DateTime(timezone=True))
 
 
     class_annotation: Mapped["Class"] = relationship(
