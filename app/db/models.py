@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, ForeignKey, TIMESTAMP, JSON, Table, Column
+from sqlalchemy import Integer, ForeignKey, TIMESTAMP, JSON, Table, Column, DateTime
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app.db.database import Base
 
@@ -31,7 +31,7 @@ class Project(Base):
     description: Mapped[str]
     local_path: Mapped[str]
     user_id: Mapped[int] = mapped_column(ForeignKey(User.id))
-    created_at = mapped_column(TIMESTAMP)
+    created_at = mapped_column(DateTime(timezone=True))
 
     user_owner: Mapped["User"] = relationship(
         back_populates="all_projects"
