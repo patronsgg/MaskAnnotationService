@@ -1,10 +1,17 @@
 import os
 from pathlib import Path
 
-from pydantic import SecretStr
+from pydantic import SecretStr, BaseModel
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BASE_DIR = Path(__file__).parent
+
+
+class JWT(BaseModel):
+    private_key: Path = BASE_DIR / "certs" / "jwt-private.pem"
+    public_key: Path = BASE_DIR / "certs" / "jwt-public.pem"
+    algorithm: str = "RS256"
+
 
 class Settings(BaseSettings):
     database_user: str
@@ -12,6 +19,8 @@ class Settings(BaseSettings):
     database_host: str
     database_port: int
     database_name: str
+
+    auth_jwt: JWT = JWT()
 
     model_config = SettingsConfigDict(env_file=os.path.join(BASE_DIR, '.env'), env_file_encoding='utf-8')
 
