@@ -4,7 +4,7 @@ from starlette import status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 
 from app.dao.users import get_user, set_user
-from app.schemas.user import UserSchema, UserAuthSchema, UserSetSchema
+from app.schemas.user import UserSchema, UserAuthSchema, UserSetSchema, UserAuthJWTSchema
 from app.utils.auth import encode_jwt, compare_hash, hash_password, decode_jwt
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
@@ -35,7 +35,8 @@ async def get_current_auth_user(
 ) -> UserSchema:
     token = cred.credentials
     payload = decode_jwt(token)
-    user = await get_user(payload["username"])
+    auth_user_jwt = UserAuthSchema(username=payload["username"])
+    user = await get_user(auth_user_jwt)
     if user:
         return user
     raise HTTPException(
@@ -49,7 +50,7 @@ def auth_user(
     user: UserSchema = Depends(validate_auth_user),
 ):
     jwt_payload = {
-        "sub": user.id,
+        "sub": str(user.id),
         "username": user.username,
     }
     token = encode_jwt(jwt_payload)
