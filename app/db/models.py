@@ -1,6 +1,6 @@
 from sqlalchemy import Integer, ForeignKey, TIMESTAMP, JSON, Table, Column
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from database import Base
+from app.db.database import Base
 
 
 projects_classes_table = Table(
@@ -15,11 +15,11 @@ class User(Base):
     __tablename__ = 'users'
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
-    username: Mapped[str]
+    username: Mapped[str] = mapped_column(unique=True)
     password_hash: Mapped[str]
 
     all_projects: Mapped[list["Project"]] = relationship(
-        back_populates="user"
+        back_populates="user_owner"
     )
 
 
@@ -66,14 +66,14 @@ class Image(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     local_path: Mapped[str]
-    project_id: Mapped[int]
+    project_id: Mapped[int] = mapped_column(ForeignKey(Project.id))
     created_at = mapped_column(TIMESTAMP)
 
 
     project_owner: Mapped[Project] = relationship(
         back_populates="images_in_project"
     )
-    annotations_by_image: Mapped[list["Image"]] = relationship(
+    annotations_by_image: Mapped[list["Annotation"]] = relationship(
         back_populates="image"
     )
 
