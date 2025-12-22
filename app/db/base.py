@@ -15,6 +15,7 @@ def connection(func):
             except Exception as e:
                 logger.error(f"Error in {func.__name__}: {e}")
                 await session.rollback()
+                raise
             finally:
                 await session.close()
     return wrapper
