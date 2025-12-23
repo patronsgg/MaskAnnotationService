@@ -1,3 +1,4 @@
+import datetime
 from enum import Enum
 
 from pydantic import BaseModel
@@ -13,5 +14,11 @@ class AnnotationInSchema(BaseModel):
     type: Type
     class_id: int
 
-class AnnotationOutSchema(AnnotationInSchema):
+
+class AnnotationOutSchema(BaseModel):
     id: int
+    image_id: int
+    data: dict
+    class_id: int
+    type_id: int
+    created_at: datetime.datetime
