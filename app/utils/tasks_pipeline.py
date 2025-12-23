@@ -6,6 +6,8 @@ import numpy as np
 from app.api.v1.images import get_images_by_project
 from app.dao.annotations import set_annotation
 from app.dao.classes import get_classes
+from app.dao.images import get_images
+from app.dao.projects import get_project_db
 from app.schemas.annotation import AnnotationInSchema, Type
 from app.schemas.image import ImageOutSchema
 from app.schemas.project import ProjectOutSchema
@@ -21,7 +23,7 @@ async def __bbox_generator(bgr_label: np.ndarray, objs_colors: dict, image: Imag
     y_coords, x_coords = np.where(non_black_mask)
 
     if len(y_coords) == 0:
-        return
+        return 0
 
     non_black_pixels = bgr_label[non_black_mask]
 
@@ -74,7 +76,7 @@ async def set_generate_annotation(project: ProjectOutSchema, user: UserSchema):
     for x in classes:
         objs_colors[(x.blue, x.green, x.red)] = (x.id, x.name)
     count = 0
-    for image in await get_images_by_project(project.id, user):
+    for image in await get_images(project):
 
         with open(image.mask_path, "rb") as file:
             bgr_label = cv2.imdecode(np.asarray(bytearray(file.read()), dtype=np.uint8), cv2.IMREAD_COLOR)
