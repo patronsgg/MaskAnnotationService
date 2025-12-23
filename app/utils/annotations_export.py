@@ -28,7 +28,7 @@ async def export_project_annotations(user: UserSchema, project_id: int, fmt: str
     if not os.path.exists(base_dir):
         os.mkdir(base_dir)
 
-    path_to_file = base_dir / f"export_{fmt.lower()}_{datetime.now().strftime("%Y-%m-%d")}.zip"
+    path_to_file = base_dir / f"export_{fmt.lower()}_{datetime.now().strftime('%Y-%m-%d')}.zip"
     if fmt.lower() == "json":
         export_path = base_dir / "JSON"
         export_path.mkdir(parents=True, exist_ok=True)
