@@ -25,7 +25,8 @@ async def add_task(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
                             detail="Not found")
     task_id = await set_task(project)
-    return {"count_obj": await set_generate_annotation(project, user)}
+    await set_generate_annotation(project, user)
+    return {"task_id": task_id}
 
 
 @router.get("/tasks/{task_id}/status",
