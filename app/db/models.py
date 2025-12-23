@@ -52,7 +52,7 @@ class Task(Base):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True)
     project_id: Mapped[int] = mapped_column(ForeignKey(Project.id))
-    status: Mapped[str]
+    status: Mapped[bool]
     created_at = mapped_column(DateTime(timezone=True))
 
 
