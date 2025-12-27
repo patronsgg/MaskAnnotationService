@@ -1,0 +1,32 @@
+[project]
+name = "Automatic_annotation_generation"
+version = "0.1.0"
+requires-python = ">=3.12"
+
+dependencies = [
+    "annotated-doc==0.0.4",
+    "annotated-types==0.7.0",
+    "anyio==4.12.0",
+    "asyncpg>=0.31.0",
+    "bcrypt==5.0.0",
+    "fastapi==0.127.1",
+    "idna==3.11",
+    "numpy==2.2.6",
+    "opencv-python==4.12.0.88",
+    "pydantic==2.12.5",
+    "pydantic-core==2.41.5",
+    "pydantic-settings>=2.12.0",
+    "python-jose>=3.5.0",
+    "python-multipart>=0.0.21",
+    "sqlalchemy>=2.0.45",
+    "starlette==0.50.0",
+    "typing-extensions==4.15.0",
+    "typing-inspection==0.4.2",
+    "uvicorn>=0.40.0",
+]
+
+[dependency-groups]
+dev = [
+    "black>=25.12.0",
+    "ruff>=0.14.10",
+]
