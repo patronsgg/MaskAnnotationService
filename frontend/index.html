@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Detecter UI</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-orbit"></div>
+    <div class="bg-ribbon"></div>
+    <div class="app">
+      <aside class="sidebar">
+        <div class="brand">
+          <div class="brand-mark">D</div>
+          <div>
+            <div class="brand-title">Detecter</div>
+            <div class="brand-sub">панель проектов и аннотаций</div>
+          </div>
+        </div>
+        <nav class="nav">
+          <button class="nav-btn" data-view="projects">Проекты</button>
+          <button class="nav-btn" data-view="upload">Загрузка</button>
+          <button class="nav-btn" data-view="gallery">Изображения</button>
+          <button class="nav-btn" data-view="tasks">Генерации</button>
+          <button class="nav-btn" data-view="classes">Классы</button>
+        </nav>
+        <div class="session">
+          <div class="session-label">Сеанс</div>
+          <div class="session-user" id="sessionUser">Гость</div>
+          <button class="ghost-btn" id="logoutBtn">Выйти</button>
+        </div>
+      </aside>
+      <main class="main">
+        <div class="topbar">
+          <div class="active-project">
+            <span class="label">Активный проект:</span>
+            <span id="activeProjectName">не выбран</span>
+          </div>
+          <div class="topbar-actions">
+            <button class="ghost-btn" id="refreshBtn">Обновить данные</button>
+          </div>
+        </div>
+
+        <section class="view" id="view-auth">
+          <div class="view-header">
+            <h1>Вход и регистрация</h1>
+            <p>Авторизуйтесь, чтобы управлять проектами и аннотациями.</p>
+          </div>
+          <div class="auth-grid">
+            <form class="card form" id="loginForm">
+              <h2>Вход</h2>
+              <label>
+                <span>Логин</span>
+                <input type="text" name="username" required />
+              </label>
+              <label>
+                <span>Пароль</span>
+                <input type="password" name="password" required />
+              </label>
+              <button class="primary-btn" type="submit">Войти</button>
+              <div class="form-hint">Используется форма `x-www-form-urlencoded`.</div>
+            </form>
+            <form class="card form" id="registerForm">
+              <h2>Регистрация</h2>
+              <label>
+                <span>Логин</span>
+                <input type="text" name="username" required />
+              </label>
+              <label>
+                <span>Пароль</span>
+                <input type="password" name="password" required />
+              </label>
+              <button class="primary-btn" type="submit">Создать аккаунт</button>
+              <div class="form-hint">Пароль передается полем `password_hash`.</div>
+            </form>
+          </div>
+        </section>
+
+        <section class="view" id="view-projects">
+          <div class="view-header">
+            <h1>Проекты</h1>
+            <p>Создавайте и выбирайте проекты для загрузки изображений.</p>
+          </div>
+          <div class="split">
+            <div class="card">
+              <h2>Создать проект</h2>
+              <form class="form" id="projectForm">
+                <label>
+                  <span>Название</span>
+                  <input type="text" name="name" required />
+                </label>
+                <label>
+                  <span>Описание</span>
+                  <textarea name="description" rows="3"></textarea>
+                </label>
+                <button class="primary-btn" type="submit">Создать</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Список проектов</h2>
+                <button class="ghost-btn" id="loadProjectsBtn">Обновить</button>
+              </div>
+              <div class="list" id="projectsList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-upload">
+          <div class="view-header">
+            <h1>Загрузка изображений</h1>
+            <p>Добавьте изображение и маску для выбранного проекта.</p>
+          </div>
+          <div class="split">
+            <div class="card">
+              <h2>Новая пара</h2>
+              <form class="form" id="uploadForm">
+                <label>
+                  <span>Изображение (jpeg/png)</span>
+                  <input type="file" name="image" accept="image/jpeg,image/png" required />
+                </label>
+                <label>
+                  <span>Маска (png)</span>
+                  <input type="file" name="mask" accept="image/png" required />
+                </label>
+                <button class="primary-btn" type="submit">Загрузить</button>
+                <div class="form-hint">Файлы сохраняются в `local_dirs` проекта.</div>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Изображения проекта</h2>
+                <button class="ghost-btn" id="loadImagesBtn">Обновить</button>
+              </div>
+              <div class="list" id="uploadImagesList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-gallery">
+          <div class="view-header">
+            <h1>Просмотр изображений</h1>
+            <p>Смотрите изображения и слои аннотаций поверх них.</p>
+          </div>
+          <div class="gallery-grid">
+            <div class="card">
+              <div class="card-head">
+                <h2>Список изображений</h2>
+                <button class="ghost-btn" id="refreshGalleryBtn">Обновить</button>
+              </div>
+              <div class="list" id="galleryList"></div>
+            </div>
+            <div class="card viewer">
+              <div class="viewer-head">
+                <div>
+                  <h2>Просмотр</h2>
+                  <div class="muted" id="viewerMeta">Выберите изображение</div>
+                </div>
+                <div class="viewer-tools">
+                  <button class="ghost-btn" id="toggleBoxesBtn">Скрыть боксы</button>
+                  <button class="ghost-btn" id="fitImageBtn">Вписать</button>
+                </div>
+              </div>
+              <div class="viewer-canvas">
+                <canvas id="imageCanvas"></canvas>
+              </div>
+              <div class="viewer-footer" id="viewerStats"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-classes">
+          <div class="view-header">
+            <h1>Классы</h1>
+            <p>Добавляйте классы и цвета для генерации аннотаций.</p>
+          </div>
+          <div class="split">
+            <div class="card">
+              <h2>Добавить класс</h2>
+              <form class="form" id="classForm">
+                <label>
+                  <span>Название</span>
+                  <input type="text" name="name" required />
+                </label>
+                <div class="color-row">
+                  <label>
+                    <span>R</span>
+                    <input type="number" name="red" min="0" max="255" required />
+                  </label>
+                  <label>
+                    <span>G</span>
+                    <input type="number" name="green" min="0" max="255" required />
+                  </label>
+                  <label>
+                    <span>B</span>
+                    <input type="number" name="blue" min="0" max="255" required />
+                  </label>
+                </div>
+                <div class="color-preview" id="classColorPreview"></div>
+                <button class="primary-btn" type="submit">Добавить</button>
+              </form>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>Классы проекта</h2>
+                <button class="ghost-btn" id="loadClassesBtn">Обновить</button>
+              </div>
+              <div class="list" id="classesList"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="view-tasks">
+          <div class="view-header">
+            <h1>Генерации</h1>
+            <p>Запускайте генерацию аннотаций по маскам в выбранном проекте.</p>
+          </div>
+          <div class="stack">
+            <div class="split">
+              <div class="card">
+                <h2>Запуск генерации</h2>
+                <p class="muted">Создается задача, которая запускает пайплайн генерации.</p>
+                <button class="primary-btn" id="runTaskBtn">Запустить задачу</button>
+                <div class="form-hint" id="lastTaskHint">Последняя задача: —</div>
+              </div>
+              <div class="card">
+                <h2>Проверка статуса</h2>
+                <form class="form" id="taskStatusForm">
+                  <label>
+                    <span>ID задачи</span>
+                    <input type="number" id="taskIdInput" min="1" />
+                  </label>
+                  <button class="ghost-btn" type="submit" id="checkTaskBtn">Проверить</button>
+                  <div class="viewer-footer" id="taskStatusOutput"></div>
+                </form>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-head">
+                <h2>История запусков</h2>
+                <button class="ghost-btn" id="refreshTasksBtn">Обновить статусы</button>
+              </div>
+              <div class="list" id="tasksList"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <script src="app.js"></script>
+  </body>
+</html>
