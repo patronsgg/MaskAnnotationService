@@ -10,7 +10,7 @@ from app.schemas.user import UserSchema, UserAuthSchema, UserSetSchema
 
 
 @connection
-async def get_user(session, user: UserAuthSchema) -> UserSchema:
+async def get_user(session, user: UserAuthSchema) -> UserSchema | bool:
     find_user = await session.scalar(select(User).filter(User.username == user.username))
     if not find_user:
         return False

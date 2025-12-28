@@ -1,4 +1,5 @@
 from datetime import datetime, timedelta
+from typing import Any
 
 import bcrypt
 from jose import jwt
@@ -15,9 +16,9 @@ def compare_hash(password: str, hash_pass: bytes) -> bool:
 
 
 def encode_jwt(
-    payload: dict,
+    payload: dict[str, Any],
     key: str = config.auth_jwt.private_key.read_text()
-):
+) -> str:
     payload["exp"] = datetime.utcnow() + timedelta(minutes=30)
     payload["iat"] = datetime.utcnow()
     return jwt.encode(payload, key, algorithm="RS256")
@@ -26,5 +27,5 @@ def encode_jwt(
 def decode_jwt(
     token: str,
     key: str = config.auth_jwt.public_key.read_text()
-):
+) -> dict[str, Any]:
     return jwt.decode(token, key, algorithms=["RS256"])
