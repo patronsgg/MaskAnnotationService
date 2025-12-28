@@ -38,8 +38,8 @@ async def get_images(session, project: ProjectOutSchema) -> list[ImageOutSchema]
     res = await session.execute(select(Project).
                                     filter(Project.id == project.id).
                                     options(selectinload(Project.images_in_project)))
-    project = res.scalar_one_or_none()
-    if project:
+    project_db = res.scalar_one_or_none()
+    if project_db:
         return [ImageOutSchema(
             id=x.id,
             image_path=x.image_path,
@@ -47,7 +47,7 @@ async def get_images(session, project: ProjectOutSchema) -> list[ImageOutSchema]
             project_id=x.project_id,
             created_at=x.created_at
         )
-            for x in project.images_in_project]
+            for x in project_db.images_in_project]
     return []
 
 
