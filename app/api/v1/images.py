@@ -1,5 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, UploadFile, File
+from fastapi import APIRouter, Depends, HTTPException, UploadFile, File, Query
 from starlette import status
+from starlette.responses import FileResponse
+from pathlib import Path
 from app.api.auth import get_current_auth_user
 from app.dao.images import insert_image, get_images, get_image
 from app.dao.projects import get_project_db
@@ -69,3 +71,18 @@ async def get_image_by_project(
                             detail=str(e))
     except PermissionError:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not access")
+
+
+@router.get("/images/{image_id}/file",
+             summary="Get image or mask file by image id"
+             )
+async def get_image_file(
+    image_id: int,
+    kind: str = Query("image", pattern="^(image|mask)$"),
+    user: UserSchema = Depends(get_current_auth_user)
+):
+    image = await get_image(user, image_id)
+    file_path = image.image_path if kind == "image" else image.mask_path
+    if not Path(file_path).exists():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="File not found")
+    return FileResponse(path=file_path)
