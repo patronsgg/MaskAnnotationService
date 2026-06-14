@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.db.base import connection
@@ -11,9 +12,11 @@ from app.schemas.user import UserSchema
 
 
 @connection
-async def set_annotation(session, annotation_in: AnnotationInSchema) -> int:
+async def set_annotation(session: AsyncSession, annotation_in: AnnotationInSchema) -> int:
     res = await session.execute(select(TypeAnnotation).where(TypeAnnotation.name == annotation_in.type))
     type_class = res.scalar_one_or_none()
+    if not type_class:
+        raise ValueError
     annotation = Annotation(image_id=annotation_in.image_id,
                             data=annotation_in.data,
                             type_id=type_class.id,
@@ -31,7 +34,7 @@ async def set_annotation(session, annotation_in: AnnotationInSchema) -> int:
 
 
 @connection
-async def get_annotations_by_image(session, image_id: int, user: UserSchema) -> list[AnnotationOutSchema]:
+async def get_annotations_by_image(session: AsyncSession, image_id: int, user: UserSchema) -> list[AnnotationOutSchema]:
     res = await session.execute(select(Image)
                                 .where(Image.id == image_id)
                                 .options(selectinload(Image.annotations_by_image),
@@ -56,7 +59,7 @@ async def get_annotations_by_image(session, image_id: int, user: UserSchema) -> 
 
 
 @connection
-async def get_annotation_by_id(session, annotation_id: int, user: UserSchema) -> AnnotationOutSchema:
+async def get_annotation_by_id(session: AsyncSession, annotation_id: int, user: UserSchema) -> AnnotationOutSchema:
     res = await session.execute(select(Annotation)
                                 .where(Annotation.id == annotation_id)
                                 .options(selectinload(Annotation.image)

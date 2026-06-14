@@ -1,5 +1,5 @@
 from datetime import datetime, timedelta
-from typing import Any
+from typing import Any, cast
 
 import bcrypt
 from jose import jwt
@@ -21,11 +21,11 @@ def encode_jwt(
 ) -> str:
     payload["exp"] = datetime.utcnow() + timedelta(minutes=30)
     payload["iat"] = datetime.utcnow()
-    return jwt.encode(payload, key, algorithm="RS256")
+    return cast(str, jwt.encode(payload, key, algorithm="RS256"))
 
 
 def decode_jwt(
     token: str,
     key: str = config.auth_jwt.public_key.read_text()
 ) -> dict[str, Any]:
-    return jwt.decode(token, key, algorithms=["RS256"])
+    return cast(dict[str, Any], jwt.decode(token, key, algorithms=["RS256"]))

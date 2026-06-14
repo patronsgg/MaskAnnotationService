@@ -17,7 +17,7 @@ router = APIRouter(prefix="/projects", tags=["Projects"])
 async def add_project(
     project_in: ProjectInsertSchema,
     user: UserSchema = Depends(get_current_auth_user)
-):
+) -> dict[str, int]:
     try:
         project_id = await insert_project(user, project_in)
         if project_id:
@@ -64,7 +64,7 @@ async def get_project(
 async def del_project(
     project_id: int,
     user: UserSchema = Depends(get_current_auth_user)
-):
+) -> Response:
     res = await del_project_db(user, project_id)
     if not res:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not found")

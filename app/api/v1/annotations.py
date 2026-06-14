@@ -51,9 +51,9 @@ async def get_annotation(
              )
 async def export_annotations(
     project_id: int,
-    format_export: str = Query(..., pattern="^(json|coco|yolo)$"),
+    format_export: str = Query(..., pattern="^(json|coco|yolo|yolo_segmentation|voc)$"),
     user: UserSchema = Depends(get_current_auth_user)
-):
+) -> FileResponse:
     project = await get_project_db(user, project_id)
     if not project:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,

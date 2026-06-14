@@ -17,7 +17,7 @@ class TokenInfo(BaseModel):
 async def validate_auth_user(
     username: str = Form(),
     password: str = Form(),
-):
+) -> UserSchema:
     unauthed_exc = HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="invalid username or password",
@@ -48,7 +48,7 @@ async def get_current_auth_user(
 @router.post("/login", response_model=TokenInfo)
 def auth_user(
     user: UserSchema = Depends(validate_auth_user),
-):
+) -> TokenInfo:
     jwt_payload = {
         "sub": str(user.id),
         "username": user.username,
@@ -63,7 +63,7 @@ def auth_user(
 @router.post("/register")
 async def register_user(
     user: UserSetSchema,
-):
+) -> str:
     user.password_hash = hash_password(user.password_hash).decode()
     result = await set_user(user)
     if result:

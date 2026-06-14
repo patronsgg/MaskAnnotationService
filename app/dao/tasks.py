@@ -2,6 +2,7 @@ from datetime import datetime, timezone
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
 from app.db.base import connection
@@ -12,7 +13,7 @@ from app.schemas.user import UserSchema
 
 
 @connection
-async def set_task(session, project: ProjectOutSchema) -> int:
+async def set_task(session: AsyncSession, project: ProjectOutSchema) -> int:
     task = Task(project_id=project.id, status=True, created_at=datetime.now(timezone.utc))
     session.add(task)
     try:
@@ -26,7 +27,7 @@ async def set_task(session, project: ProjectOutSchema) -> int:
 
 
 @connection
-async def get_task(session, task_id: int, user: UserSchema) -> TaskOutSchema:
+async def get_task(session: AsyncSession, task_id: int, user: UserSchema) -> TaskOutSchema:
     res = await session.execute(select(Task).where(Task.id == task_id).options(
             selectinload(Task.project_owner).selectinload(Project.user_owner)
         ))

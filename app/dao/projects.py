@@ -3,16 +3,17 @@ from datetime import datetime, timezone
 
 from sqlalchemy import select, delete
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.base import connection
-from app.db.models import User, Project
+from app.db.models import Project
 from app.schemas.project import ProjectInsertSchema, ProjectOutSchema
-from app.schemas.user import UserSchema, UserAuthSchema, UserSetSchema
+from app.schemas.user import UserSchema
 from config import config
 
 
 @connection
-async def insert_project(session, user: UserSchema, project_in: ProjectInsertSchema) -> int:
+async def insert_project(session: AsyncSession, user: UserSchema, project_in: ProjectInsertSchema) -> int:
     project_check = await session.scalar(select(Project).filter(Project.name == project_in.name))
     if project_check:
        raise ValueError("Name busy")
@@ -34,7 +35,7 @@ async def insert_project(session, user: UserSchema, project_in: ProjectInsertSch
 
 
 @connection
-async def get_projects_db(session, user: UserSchema) -> list[ProjectOutSchema]:
+async def get_projects_db(session: AsyncSession, user: UserSchema) -> list[ProjectOutSchema]:
     project_check = (await session.execute(select(Project).filter(Project.user_id == user.id))).scalars().all()
     out = []
     for x in project_check:
@@ -49,7 +50,7 @@ async def get_projects_db(session, user: UserSchema) -> list[ProjectOutSchema]:
 
 
 @connection
-async def get_project_db(session, user: UserSchema, project_id: int) -> ProjectOutSchema | None:
+async def get_project_db(session: AsyncSession, user: UserSchema, project_id: int) -> ProjectOutSchema | None:
     res = await session.execute(select(Project).
                                           filter(Project.user_id == user.id, Project.id == project_id))
     project = res.scalar_one_or_none()
@@ -65,7 +66,7 @@ async def get_project_db(session, user: UserSchema, project_id: int) -> ProjectO
 
 
 @connection
-async def del_project_db(session, user: UserSchema, project_id: int) -> bool:
+async def del_project_db(session: AsyncSession, user: UserSchema, project_id: int) -> bool:
     res = await session.execute(select(Project).
                                           filter(Project.user_id == user.id, Project.id == project_id))
     project = res.scalar_one_or_none()

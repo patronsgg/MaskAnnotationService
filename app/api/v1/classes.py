@@ -53,7 +53,7 @@ async def delete_class(
     project_id: int,
     class_id: int,
     user: UserSchema = Depends(get_current_auth_user)
-):
+) -> Response:
     project = await get_project_db(user, project_id)
     if not project:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,

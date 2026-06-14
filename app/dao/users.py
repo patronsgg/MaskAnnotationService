@@ -1,8 +1,6 @@
-import asyncio
-
 from sqlalchemy import select
-from sqlalchemy.dialects.mysql import insert
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.base import connection
 from app.db.models import User
@@ -10,16 +8,16 @@ from app.schemas.user import UserSchema, UserAuthSchema, UserSetSchema
 
 
 @connection
-async def get_user(session, user: UserAuthSchema) -> UserSchema | bool:
+async def get_user(session: AsyncSession, user: UserAuthSchema) -> UserSchema | None:
     find_user = await session.scalar(select(User).filter(User.username == user.username))
     if not find_user:
-        return False
+        return None
     user = UserSchema(id=find_user.id, username=find_user.username, hash_pass=find_user.password_hash)
     return user
 
 
 @connection
-async def set_user(session, user: UserSetSchema) -> UserSchema | bool:
+async def set_user(session: AsyncSession, user: UserSetSchema) -> UserSchema | bool:
     find_user = await session.scalar(select(User).filter(User.username == user.username))
     if find_user:
         return False

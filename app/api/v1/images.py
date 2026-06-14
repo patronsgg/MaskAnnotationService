@@ -21,7 +21,7 @@ async def add_images_in_project(
     image: UploadFile = File(...),
     mask: UploadFile = File(...),
     user: UserSchema = Depends(get_current_auth_user)
-):
+) -> dict[str, int]:
     project = await get_project_db(user, project_id)
     if not project:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND,
@@ -80,7 +80,7 @@ async def get_image_file(
     image_id: int,
     kind: str = Query("image", pattern="^(image|mask)$"),
     user: UserSchema = Depends(get_current_auth_user)
-):
+) -> FileResponse:
     image = await get_image(user, image_id)
     file_path = image.image_path if kind == "image" else image.mask_path
     if not Path(file_path).exists():

@@ -23,7 +23,7 @@ async def save_image_pair_service(
     project_data: ProjectOutSchema,
     image: UploadFile,
     mask: UploadFile,
-) -> dict:
+) -> dict[str, str]:
 
     pair_id = uuid.uuid4().hex
     img_ext = _safe_ext(image, default=".jpg")

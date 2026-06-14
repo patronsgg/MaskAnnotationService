@@ -11,7 +11,7 @@ class Type(str, Enum):
 
 class AnnotationInSchema(BaseModel):
     image_id: int
-    data: dict[str: Any]
+    data: dict[str, Any]
     type: Type
     class_id: int
 
@@ -19,7 +19,7 @@ class AnnotationInSchema(BaseModel):
 class AnnotationOutSchema(BaseModel):
     id: int
     image_id: int
-    data: dict[str: Any]
+    data: dict[str, Any]
     class_id: int
     type_id: int
     created_at: datetime.datetime
