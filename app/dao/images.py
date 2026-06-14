@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 from fastapi import HTTPException
 from sqlalchemy import select, delete
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from starlette import status
 
@@ -16,7 +17,7 @@ from config import config
 
 
 @connection
-async def insert_image(session, project: ProjectOutSchema, paths: dict[str, str]) -> int:
+async def insert_image(session: AsyncSession, project: ProjectOutSchema, paths: dict[str, str]) -> int:
     new_image = Image(image_path=paths["image_path"],
           mask_path=paths["mask_path"],
           project_id=project.id,
@@ -34,7 +35,7 @@ async def insert_image(session, project: ProjectOutSchema, paths: dict[str, str]
 
 
 @connection
-async def get_images(session, project: ProjectOutSchema) -> list[ImageOutSchema]:
+async def get_images(session: AsyncSession, project: ProjectOutSchema) -> list[ImageOutSchema]:
     res = await session.execute(select(Project).
                                     filter(Project.id == project.id).
                                     options(selectinload(Project.images_in_project)))
@@ -52,7 +53,7 @@ async def get_images(session, project: ProjectOutSchema) -> list[ImageOutSchema]
 
 
 @connection
-async def get_image(session, user: UserSchema, image_id: int) -> ImageOutSchema:
+async def get_image(session: AsyncSession, user: UserSchema, image_id: int) -> ImageOutSchema:
     res = await session.execute(select(Image).filter(Image.id == image_id))
     image = res.scalar_one_or_none()
     if image:
